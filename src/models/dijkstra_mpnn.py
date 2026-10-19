@@ -18,10 +18,10 @@ def argmin_mask(scores, batch):
 
 class DijkstraMPNN(nn.Module):
 
-    def __init__(self, width, init=None):
+    def __init__(self, width, init_scale=None):
         super().__init__()
         self.selector = Selector(width)
-        self.mpnn = MinMPNNLayer(width, init)
+        self.mpnn = MinMPNNLayer(width, init_scale)
 
     def forward(self, data, u=None):
         scores = self.selector(data.x)
