@@ -1,3 +1,9 @@
+import warnings
+
+warnings.filterwarnings(
+    "ignore", message=r".*torch\.jit\.script.*", category=FutureWarning
+)
+
 import json
 from pathlib import Path
 
