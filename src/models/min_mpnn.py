@@ -12,15 +12,15 @@ def two_layer_mlp(d_in, d_hidden, d_out):
 
 class MinMPNNLayer(MessagePassing):
 
-    def __init__(self, hidden, init=None):
+    def __init__(self, hidden, init_scale=None):
         super().__init__(aggr="min")
         self.msg = two_layer_mlp(3, hidden, 1)
         self.upd = two_layer_mlp(4, hidden, 2)
 
-        if init == "positive":
+        if init_scale is not None:
             for layer in (*self.msg, *self.upd):
                 if isinstance(layer, nn.Linear):
-                    nn.init.uniform_(layer.weight, 0.0, 0.5)
+                    nn.init.uniform_(layer.weight, 0.0, init_scale)
 
     def forward(self, x, edge_index, edge_attr, active):
         src, dst = edge_index
