@@ -11,7 +11,7 @@ export PYTHONWARNINGS='ignore:`torch.jit.script` is deprecated:FutureWarning'
 
 python run.py -m model.width=$WIDTH \
     train.eta=0,1e-3,1e-2,1e-1 \
-    data.n=8,16,32 \
+    data.n=8,16,32,64 \
     model.init_scale=null,0.25,0.5,0.75 \
     seed=0,1,2,3,4 \
     hydra.launcher.n_jobs=$SLURM_CPUS_PER_TASK
