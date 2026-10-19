@@ -19,5 +19,5 @@ hydra:
   run:
     dir: outputs/${now:%Y-%m-%d_%H-%M-%S}
   sweep:
-    dir: multirun/${now:%Y-%m-%d_%H-%M-%S}
+    dir: multirun/${now:%Y-%m-%d_%H-%M-%S}_${oc.env:SLURM_JOB_ID,local}
     subdir: ${hydra.job.num}
