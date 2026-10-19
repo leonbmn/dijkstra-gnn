@@ -4,6 +4,7 @@
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
+#SBATCH --partition=log_gpu_24gb
 
 source .venv/bin/activate
 export PYTHONWARNINGS='ignore:`torch.jit.script` is deprecated:FutureWarning'
