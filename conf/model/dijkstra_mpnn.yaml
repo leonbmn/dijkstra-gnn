@@ -1,0 +1,3 @@
+_target_: src.models.dijkstra_mpnn.DijkstraMPNN
+width: 64
+init: null

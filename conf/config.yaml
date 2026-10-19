@@ -1,0 +1,23 @@
+defaults:
+  - model: dijkstra_mpnn
+  - data: star
+  - override hydra/launcher: joblib
+  - _self_
+
+train:
+  epochs: 400000
+  lr: 1.0e-3
+  lr_final: 1.0e-6
+  margin: 0.01
+  lam: 1.0
+  eta: 0.01
+  log_every: 1000
+
+seed: 0
+
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d_%H-%M-%S}
+    subdir: ${hydra.job.num}

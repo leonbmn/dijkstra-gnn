@@ -1,0 +1,3 @@
+_target_: src.graphs.star
+beta: 10.0
+n: 16
