@@ -12,7 +12,9 @@ def train(model, data, epochs, lr, lr_final, margin, lam, eta, log_every=0):
         [{"params": selector_params}, {"params": other_params}], lr=lr
     )
     gamma = (lr_final / lr) ** (1 / epochs)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, [lambda e: 1.0, lambda e: gamma**e])
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, [lambda e: gamma**e, lambda e: gamma**e]
+    )
 
     history = []
     for epoch in range(1, epochs + 1):

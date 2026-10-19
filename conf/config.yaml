@@ -5,7 +5,7 @@ defaults:
   - _self_
 
 train:
-  epochs: 400000
+  epochs: 1000000
   lr: 1.0e-3
   lr_final: 1.0e-6
   margin: 0.01
