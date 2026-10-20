@@ -20,7 +20,8 @@ class MinMPNNLayer(MessagePassing):
         if init_scale is not None:
             for layer in (*self.msg, *self.upd):
                 if isinstance(layer, nn.Linear):
-                    nn.init.uniform_(layer.weight, 0.0, init_scale)
+                    a = 2 / layer.in_features if init_scale == "fan_in" else init_scale
+                    nn.init.uniform_(layer.weight, 0.0, a)
 
     def forward(self, x, edge_index, edge_attr, active):
         src, dst = edge_index
