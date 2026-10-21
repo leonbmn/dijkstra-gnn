@@ -12,6 +12,7 @@ train:
   lam: 1.0
   eta: 0.01
   flag_weight: 1.0
+  balanced: False
   log_every: 1000
 
 seed: 0

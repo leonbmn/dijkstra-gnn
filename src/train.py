@@ -1,10 +1,20 @@
 import torch
 
-from src.losses import hinge, mae
+from src.losses import hinge, mae, mae_bal
 
 
 def train(
-    model, data, epochs, lr, lr_final, margin, lam, eta, flag_weight, log_every=0
+    model,
+    data,
+    epochs,
+    lr,
+    lr_final,
+    margin,
+    lam,
+    eta,
+    flag_weight,
+    balanced=False,
+    log_every=0,
 ):
     named = list(model.named_parameters())
     selector_params = [p for n, p in named if n.startswith("selector.")]
@@ -25,7 +35,11 @@ def train(
         if "scores" in out:
             losses["hinge"] = hinge(out["scores"], data, margin)
         if "pred" in out:
-            losses["mae"] = mae(out["pred"], data.y, flag_weight)
+            losses["mae"] = (
+                mae_bal(out["pred"], data)
+                if balanced
+                else mae(out["pred"], data.y, flag_weight)
+            )
         loss = (
             losses.get("hinge", 0.0)
             + lam * losses.get("r1", 0.0)
