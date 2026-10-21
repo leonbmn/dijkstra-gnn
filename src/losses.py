@@ -7,5 +7,6 @@ def hinge(scores, data, margin):
     return (torch.relu(margin - gaps) * ~data.u).sum()
 
 
-def mae(pred, y):
-    return (pred - y).abs().mean()
+def mae(pred, y, weight=1.0):
+    w = torch.tensor([1.0, weight], dtype=pred.dtype)
+    return ((pred - y).abs() * w).mean()
