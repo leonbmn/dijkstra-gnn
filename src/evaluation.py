@@ -21,11 +21,15 @@ def rollout(model, g, beta):
     settled = torch.zeros(g.num_nodes, dtype=torch.bool)
 
     first_deviation = first_invalid = None
-    max_abs_err = 0
+    max_abs_err = 0.0
+    max_gap = 0.0
     for t in range(g.num_nodes):
         out = model(Data(x=h, edge_index=g.edge_index, edge_attr=g.edge_attr))
         u = int(out["u"].nonzero())
         u_ref = int(((X[t + 1, :, 1] == 1) & (X[t, :, 1] == 0)).nonzero())
+
+        gap = float("inf") if settled[u] else (d[u] - d[~settled].min()).item()
+        max_gap = max(max_gap, gap)
 
         if first_deviation is None and u != u_ref:
             first_deviation = t
@@ -37,7 +41,8 @@ def rollout(model, g, beta):
         relax(g, d, settled, u)
 
         h = out["pred"]
-        max_abs_err = max(max_abs_err, (h - X[t + 1]).abs().max().item())
+        # max_abs_err = max(max_abs_err, (h - X[t + 1]).abs().max().item())
+        max_abs_err = max(max_abs_err, (h[:, 0] - d).abs().max().item())
 
     return {
         "no_deviation": first_deviation is None,
@@ -46,4 +51,5 @@ def rollout(model, g, beta):
         "first_invalid": first_invalid,
         "max_abs_err": max_abs_err,  # während der Ausführung
         "final_err": (h[:, 0] - X[-1, :, 0]).abs().max().item(),
+        "max_gap": max_gap,
     }
