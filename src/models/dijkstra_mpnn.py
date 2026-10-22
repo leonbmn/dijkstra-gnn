@@ -36,4 +36,8 @@ class DijkstraMPNN(nn.Module):
         return {"pred": pred, "scores": scores, "u": u}
 
     def reg(self):
-        return {"r1": self.selector.r1(), "l1": self.mpnn.l1()}
+        return {
+            "r1": self.selector.r1(),
+            "r2": self.selector.r2(),
+            "l1": self.mpnn.l1(),
+        }

@@ -9,7 +9,8 @@ train:
   lr: 1.0e-3
   lr_final: 1.0e-6
   margin: 0.01
-  lam: 1.0
+  lam1: 1.0
+  lam2: 0.0
   eta: 0.01
   flag_weight: 1.0
   balanced: False

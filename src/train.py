@@ -10,7 +10,8 @@ def train(
     lr,
     lr_final,
     margin,
-    lam,
+    lam1,
+    lam2,
     eta,
     flag_weight,
     balanced=False,
@@ -42,7 +43,8 @@ def train(
             )
         loss = (
             losses.get("hinge", 0.0)
-            + lam * losses.get("r1", 0.0)
+            + lam1 * losses.get("r1", 0.0)
+            + lam2 * losses.get("r2", 0.0)
             + losses.get("mae", 0.0)
             + eta * losses.get("l1", 0.0)
         )

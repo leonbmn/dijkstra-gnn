@@ -19,6 +19,12 @@ class Selector(nn.Module):
         w = self.fc1.weight[:, 0]
         return sup * (v.abs() * w.pow(2)).sum()
 
+    def r2(self):
+        sup = self.softplus_beta / 4
+        v = self.fc2.weight.view(-1)
+        w = self.fc1.weight[:, 1]
+        return sup * (v.abs() * w.pow(2)).sum()
+
 
 class SelectorModel(nn.Module):
 
@@ -30,4 +36,4 @@ class SelectorModel(nn.Module):
         return {"scores": self.selector(data.x)}
 
     def reg(self):
-        return {"r1": self.selector.r1()}
+        return {"r1": self.selector.r1(), "r2": self.selector.r2()}
