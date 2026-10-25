@@ -16,6 +16,8 @@ def train(
     flag_weight,
     balanced=False,
     log_every=0,
+    ckpt_every=0,
+    ckpt_dir=None,
 ):
     named = list(model.named_parameters())
     selector_params = [p for n, p in named if n.startswith("selector.")]
@@ -41,6 +43,7 @@ def train(
                 if balanced
                 else mae(out["pred"], data.y, flag_weight)
             )
+
         loss = (
             losses.get("hinge", 0.0)
             + lam1 * losses.get("r1", 0.0)
@@ -56,4 +59,6 @@ def train(
 
         if log_every and epoch % log_every == 0:
             history.append({"epoch": epoch, **{k: v.item() for k, v in losses.items()}})
+        if ckpt_every and epoch % ckpt_every == 0:
+            torch.save(model.state_dict(), ckpt_dir / f"ckpt_{epoch}.pt")
     return history

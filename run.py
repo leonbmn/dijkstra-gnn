@@ -28,9 +28,10 @@ def main(cfg):
         graphs = [graphs]
     data = Batch.from_data_list(tf_data(graphs, cfg.data.beta))
     model = instantiate(cfg.model)
-    history = train(model, data, **cfg.train)
 
     out = Path(HydraConfig.get().runtime.output_dir)
+    history = train(model, data, ckpt_dir=out, **cfg.train)
+
     torch.save(model.state_dict(), out / "model.pt")
     result = {
         "config": OmegaConf.to_container(cfg, resolve=True),

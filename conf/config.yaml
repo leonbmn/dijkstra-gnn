@@ -15,6 +15,7 @@ train:
   flag_weight: 1.0
   balanced: False
   log_every: 1000
+  ckpt_every: 0
 
 seed: 0
 
