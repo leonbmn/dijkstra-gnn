@@ -7,12 +7,21 @@ from torch_geometric.utils import from_networkx, to_undirected
 
 
 def star(beta, n):
-    h = beta / n
-    leaves = torch.arange(1, n + 2)
+    """Star graph S_n (def:star) with n vertices.
+
+    The center v_0 is the source. The leaves v_1, ..., v_{n-2} have edge
+    weights 0, h, ..., beta with h = beta / (n - 3), and the second leaf
+    v_{n-1} has weight beta.
+    """
+    assert n >= 4
+    leaves = torch.arange(1, n)
     edge_index = torch.stack([torch.zeros_like(leaves), leaves])
-    w = torch.arange(n + 1, dtype=torch.float64)[:, None] * h
-    edge_index, w = to_undirected(edge_index, w)
-    return Data(edge_index=edge_index, edge_attr=w, num_nodes=n + 2, source=0)
+    w = torch.cat([
+        torch.linspace(0, beta, n - 2, dtype=torch.float64),
+        torch.tensor([beta], dtype=torch.float64),
+    ])
+    edge_index, w = to_undirected(edge_index, w[:, None])
+    return Data(edge_index=edge_index, edge_attr=w, num_nodes=n, source=0)
 
 
 def to_data(g, rng):
