@@ -13,14 +13,6 @@ def hinge(scores, data, margin):
     return (torch.relu(margin - (scores - score_u)) * mask).sum()
 
 
-def mae(pred, y, weight=1.0):
-    w = torch.tensor([1.0, weight], dtype=pred.dtype)
-    return ((pred - y).abs() * w).mean()
-
-
-# Balanced MAE
-def mae_bal(pred, data):
-    err = (pred - data.y).abs()
-    decreased = (data.y[:, 0] != data.x[:, 0]) & ~data.u
-    classes = [decreased, data.u, ~decreased & ~data.u]
-    return torch.stack([err[c].mean() for c in classes if c.any()]).mean()
+def mae(pred, y):
+    """Mean absolute error over all vertices and both attribute components."""
+    return (pred - y).abs().mean()

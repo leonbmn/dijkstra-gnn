@@ -1,6 +1,6 @@
 import torch
 
-from src.losses import hinge, mae, mae_bal
+from src.losses import hinge, mae
 
 
 def train(
@@ -13,8 +13,6 @@ def train(
     lam1,
     lam2,
     eta,
-    flag_weight,
-    balanced=False,
     log_every=0,
     ckpt_every=0,
     ckpt_dir=None,
@@ -38,11 +36,7 @@ def train(
         if "scores" in out:
             losses["hinge"] = hinge(out["scores"], data, margin)
         if "pred" in out:
-            losses["mae"] = (
-                mae_bal(out["pred"], data)
-                if balanced
-                else mae(out["pred"], data.y, flag_weight)
-            )
+            losses["mae"] = mae(out["pred"], data.y)
 
         loss = (
             losses.get("hinge", 0.0)

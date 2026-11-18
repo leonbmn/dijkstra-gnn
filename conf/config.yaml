@@ -10,10 +10,8 @@ train:
   lr_final: 1.0e-6
   margin: 0.01
   lam1: 1.0
-  lam2: 0.0
-  eta: 0.01
-  flag_weight: 1.0
-  balanced: False
+  lam2: 1.0
+  eta: 1.0e-3
   log_every: 1000
   ckpt_every: 0
 
