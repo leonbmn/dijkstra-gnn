@@ -16,5 +16,6 @@ python run.py -m model=selector \
     train.lam2=0 \
     data.n=4,8,16,32,64 \
     train.lam1=0,1e-4,1e-3,1e-2,1e-1,1 \
+    train.margin=0.01,1 \
     seed=0,1,2,3,4,5,6,7,8,9 \
     hydra.launcher.n_jobs=$SLURM_CPUS_PER_TASK

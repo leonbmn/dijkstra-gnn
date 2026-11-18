@@ -17,5 +17,6 @@ python run.py -m model=dijkstra_mpnn \
     data.n=8,12,16 \
     train.eta=1e-3,1e-2 \
     train.lam2=0,1 \
+    train.margin=0.01,1 \
     seed=0,1,2,3,4,5,6,7,8,9 \
     hydra.launcher.n_jobs=$SLURM_CPUS_PER_TASK
