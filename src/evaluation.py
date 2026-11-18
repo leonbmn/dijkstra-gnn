@@ -16,44 +16,34 @@ def relax(g, d, settled, u):
 
 @torch.no_grad()
 def rollout(model, g, beta):
+    """Free execution of the model from the initial state.
+
+    A reference Dijkstra follows the model's choices, so that every step is
+    judged on its own: a step is correct if the chosen vertex is unsettled and
+    has minimum tentative distance in the reference state.
+    """
     X = dijkstra(g, beta)
     h = X[0].clone()
-
     d = X[0, :, 0].clone()
     settled = torch.zeros(g.num_nodes, dtype=torch.bool)
 
-    first_deviation = first_invalid = None
-    max_abs_err = 0.0
-    max_gap = 0.0
-    for t in range(g.num_nodes):
+    correct = 0
+    max_gap = max_err = 0.0
+    for _ in range(g.num_nodes):
         out = model(Data(x=h, edge_index=g.edge_index, edge_attr=g.edge_attr))
         u = int(out["u"].nonzero())
-        u_ref = int(((X[t + 1, :, 1] == 1) & (X[t, :, 1] == 0)).nonzero())
-
         gap = float("inf") if settled[u] else (d[u] - d[~settled].min()).item()
+        correct += gap == 0
         max_gap = max(max_gap, gap)
-
-        if first_deviation is None and u != u_ref:
-            first_deviation = t
-
-        valid = d[u] == d[~settled].min() and not settled[u]
-        if first_invalid is None and not valid:
-            first_invalid = t
-
         relax(g, d, settled, u)
-
         h = out["pred"]
-        # max_abs_err = max(max_abs_err, (h - X[t + 1]).abs().max().item())
-        max_abs_err = max(max_abs_err, (h[:, 0] - d).abs().max().item())
+        max_err = max(max_err, (h[:, 0] - d).abs().max().item())
 
     return {
-        "no_deviation": first_deviation is None,
-        "first_deviation": first_deviation,
-        "no_invalid": first_invalid is None,
-        "first_invalid": first_invalid,
-        "max_abs_err": max_abs_err,  # während der Ausführung
-        "final_err": (h[:, 0] - X[-1, :, 0]).abs().max().item(),
-        "max_gap": max_gap,
+        "correct_steps": correct / g.num_nodes,
+        "max_gap": max_gap,  # tolerant metric: max_gap <= tau
+        "max_err": max_err / beta,  # distance error relative to beta
+        "final_err": (h[:, 0] - X[-1, :, 0]).abs().max().item() / beta,
     }
 
 
@@ -118,6 +108,11 @@ def evaluate(model, data, cfg, split="test"):
         result["grid"] = grid_check(sel, beta)
         result["selection"] = {
             name: selection_accuracy(sel, gs, beta)
+            for name, gs in benchmark(beta, split).items()
+        }
+    if hasattr(model, "mpnn"):  # full model: free execution
+        result["rollout"] = {
+            name: [rollout(model, g, beta) for g in gs]
             for name, gs in benchmark(beta, split).items()
         }
     return result
