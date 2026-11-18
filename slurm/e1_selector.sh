@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=e1_selector
 #SBATCH --mem-per-cpu=1G
-#SBATCH --time=24:00:00
+#SBATCH --time=48:00:00
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --partition=log_gpu_24gb
 
