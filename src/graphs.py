@@ -35,12 +35,17 @@ def to_data(g, rng):
     )
 
 
-def erdos_renyi(n, degree, seed, connected=False):
+def erdos_renyi(n, degree, seed):
+    """Erdős–Rényi graph with p = degree / n (as in Wittig et al.),
+    restricted to its largest connected component.
+
+    The vertices of the component are relabeled 0, 1, ... in their original
+    order, so the source 0 is its vertex of smallest original index.
+    """
     rng = random.Random(seed)
-    g = nx.fast_gnp_random_graph(n, degree / (n - 1), seed=rng)
-    if connected:
-        while not nx.is_connected(g):
-            g = nx.fast_gnp_random_graph(n, degree / (n - 1), seed=rng)
+    g = nx.fast_gnp_random_graph(n, degree / n, seed=rng)
+    component = max(nx.connected_components(g), key=len)
+    g = nx.convert_node_labels_to_integers(g.subgraph(sorted(component)), ordering="sorted")
     return to_data(g, rng)
 
 
