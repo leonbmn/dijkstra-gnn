@@ -13,6 +13,7 @@ from common import header, load_runs
 
 PATTERN = "*_e1*_selector_*"
 MARGIN = 0.01
+SIZES = (4, 8, 16, 32, 64)  # star sizes shown (powers of two only)
 LAMS = [0, 1e-4, 1e-3, 1e-2, 1e-1, 1]
 COLORS = {0: ("ratioZero", "C0392B"), 1e-4: ("ratioA", "94C4DF"),
           1e-3: ("ratioB", "5BA3D0"), 1e-2: ("ratioC", "2E7EBC"),
@@ -20,7 +21,8 @@ COLORS = {0: ("ratioZero", "C0392B"), 1e-4: ("ratioA", "94C4DF"),
 NAMES = {0: "0", 1e-4: "10^{-4}", 1e-3: "10^{-3}", 1e-2: "10^{-2}",
          1e-1: "10^{-1}", 1: "1"}
 
-runs = [r for r in load_runs(PATTERN) if r["config"]["train"]["margin"] == MARGIN]
+runs = [r for r in load_runs(PATTERN)
+        if r["config"]["train"]["margin"] == MARGIN and r["config"]["data"]["n"] in SIZES]
 ratios = defaultdict(list)
 for r in runs:
     c, cert = r["config"], r["evaluation"]["certificate"]
@@ -38,7 +40,7 @@ out.append(r"""\begin{tikzpicture}
   xmin=3.6, xmax=72, ymin=4e-5, ymax=5e3,
   xtick={%s}, xticklabels={%s},
   ytick={1e-4,1e-2,1,1e2},
-  xlabel={size $n$ of the training star $S_n$},
+  xlabel={Size $n$ of the training star $S_n$},
   ylabel={$\cR_1 h^2 / (\gamma - \varepsilon)$},
   axis x line*=bottom, axis y line*=left, tick align=outside,
   tick label style={font=\small}, label style={font=\small},
@@ -49,7 +51,7 @@ out.append(r"""\begin{tikzpicture}
 %% region where condition (i) fails
 \addplot[draw=none, fill=black!7, forget plot] coordinates {(3.6,1) (72,1) (72,5e3) (3.6,5e3)} -- cycle;
 \addplot[black!60, dashed, forget plot] coordinates {(3.6,1) (72,1)};
-\node[anchor=south west, font=\scriptsize, text=black!60] at (axis cs:3.8,1.3) {condition (i) violated};
+\node[anchor=south west, font=\scriptsize, text=black!60] at (axis cs:3.8,1.3) {No guarantee};
 \addlegendimage{empty legend}\addlegendentry{\hspace{-0.6cm}$\lambda_1$}""" % (
     ",".join(map(str, sizes)), ",".join(map(str, sizes))))
 for lam in LAMS:
