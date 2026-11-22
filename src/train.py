@@ -29,14 +29,19 @@ def train(
         opt, [lambda e: gamma**e, lambda e: gamma**e]
     )
 
+    # each optimizer step uses one graph with all its states; for a training
+    # set of graphs, the steps cycle through the graphs
+    batches = data if isinstance(data, list) else [data]
+
     history = []
     for epoch in range(1, epochs + 1):
-        out = model(data, u=data.u)
+        batch = batches[(epoch - 1) % len(batches)]
+        out = model(batch, u=batch.u)
         losses = model.reg()
         if "scores" in out:
-            losses["hinge"] = hinge(out["scores"], data, margin)
+            losses["hinge"] = hinge(out["scores"], batch, margin)
         if "pred" in out:
-            losses["mae"] = mae(out["pred"], data.y)
+            losses["mae"] = mae(out["pred"], batch.y)
 
         loss = (
             losses.get("hinge", 0.0)

@@ -53,3 +53,10 @@ def watts_strogatz(n, k, p, seed):
     rng = random.Random(seed)
     g = nx.connected_watts_strogatz_graph(n, k, p, seed=rng)
     return to_data(g, rng)
+
+
+def er_train(beta, sizes, num, degree, seed):
+    """Training set of num Erdős–Rényi graphs whose sizes cycle through
+    sizes (as in Ibarz et al.), with seeds seed, seed + 1, ... disjoint from
+    the evaluation graphs. beta is unused (the targets are computed later)."""
+    return [erdos_renyi(sizes[i % len(sizes)], degree, seed + i) for i in range(num)]

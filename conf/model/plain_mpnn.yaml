@@ -1,0 +1,3 @@
+_target_: src.models.plain_mpnn.PlainMPNN
+width: 64
+init_scale: fan_in

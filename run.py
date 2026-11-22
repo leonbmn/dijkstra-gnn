@@ -31,16 +31,19 @@ def commit():
 
 
 def training_data(cfg):
+    """One batch of teacher-forcing states for a single graph (the star), or
+    a list of such batches, one per graph, for a training set of graphs."""
     graphs = instantiate(cfg.data)
     if not isinstance(graphs, list):
-        graphs = [graphs]
-    return Batch.from_data_list(tf_data(graphs, cfg.data.beta))
+        return Batch.from_data_list(tf_data([graphs], cfg.data.beta))
+    return [Batch.from_data_list(tf_data([g], cfg.data.beta)) for g in graphs]
 
 
 @hydra.main(config_path="conf", config_name="config", version_base=None)
 def main(cfg):
     torch.set_num_threads(1)
     torch.manual_seed(cfg.seed)
+    sha = commit()  # at the start, so that later edits do not change it
 
     data = training_data(cfg)
     model = instantiate(cfg.model)
@@ -51,7 +54,7 @@ def main(cfg):
     torch.save(model.state_dict(), out / "model.pt")
     result = {
         "config": OmegaConf.to_container(cfg, resolve=True),
-        "commit": commit(),
+        "commit": sha,
         "final": history[-1],
         "evaluation": evaluate(model, data, cfg),
         "history": history,

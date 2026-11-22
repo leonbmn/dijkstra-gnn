@@ -1,0 +1,6 @@
+_target_: src.graphs.er_train
+beta: 10.0
+sizes: [4, 7, 11, 13, 16]
+num: 1000
+degree: 6.4
+seed: 1000
