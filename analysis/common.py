@@ -26,3 +26,42 @@ def header(script, pattern, runs):
              f"% source: multirun/{pattern} ({len(runs)} runs)"]
     lines += [f"%   {f}" for f in folders]
     return "\n".join(lines)
+
+
+def load_eval(r):
+    """Step metrics of a run (free execution "rollout", one step "onestep").
+
+    Uses eval.json written by reevaluate.py if present (older runs), and
+    otherwise the evaluation stored in result.json (newer runs).
+    """
+    path = os.path.join(ROOT, os.path.dirname(r["_path"]), "eval.json")
+    if os.path.exists(path):
+        with open(path) as fh:
+            return json.load(fh)
+    return r["evaluation"]
+
+
+def regularizers(c):
+    """(R_1, R_2, P) switched on? for the config of a complete model."""
+    t = c["train"]
+    return (t["lam1"] > 0, t["lam2"] > 0, t["eta"] > 0)
+
+
+def load_diag(r):
+    """Free execution with exact flags/distances (diag.json), or None."""
+    path = os.path.join(ROOT, os.path.dirname(r["_path"]), "diag.json")
+    if not os.path.exists(path):
+        return None
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def unique(runs):
+    """Drop repeated runs (same config incl. seed), keeping the first."""
+    seen, out = set(), []
+    for r in runs:
+        key = json.dumps(r["config"], sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            out.append(r)
+    return out
