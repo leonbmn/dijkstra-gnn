@@ -2,8 +2,8 @@
 
 Left: maximum distance error max_v |d_hat - d| / beta; right: maximum flag
 error max_v |s_hat - s|, both against the reference that follows the
-model's selection, over the steps t of free execution on the ER graphs with
-1024 vertices. Median (line) and 10-90 % quantiles (band) over seeds and graphs, for
+model's selection, over the steps t of free execution on the ER and WS graphs
+with 1024 vertices (up to the length of the shortest execution). Median (line) and 10-90 % quantiles (band) over seeds and graphs, for
 the complete model on S_8 (margin 0.01, R_1 on, R_2 off) with and without P.
 
 Usage: python analysis/fig_steps.py [OUT.tex]
@@ -16,15 +16,15 @@ from common import header, load_eval, load_runs, regularizers, unique
 
 PATTERN = "*_e[23]_*"    # E2 (with P) and E3 (without P)
 N, MARGIN = 8, 0.01
-GRAPHS = "er_1024"
+GRAPHS = ("er_1024", "ws_1024")
 EVERY = 8                # plot every EVERY-th step
 CLIP = (1e-8, 10)        # values outside are drawn at the axis limits
 CONFIGS = [  # (R_1, R_2, P) -> label, color name, hex
     ((True, False, True), r"with $\mathcal{P}$", "stepsWith", "2E7EBC"),
     ((True, False, False), r"without $\mathcal{P}$", "stepsWithout", "C0392B"),
 ]
-PANELS = [("err_max", r"Distance error", 1e-7, 3),
-          ("s_err", r"Flag error", 1e-7, 3)]
+PANELS = [("err_max", r"$\varepsilon_d$", 1e-7, 3),
+          ("s_err", r"$\varepsilon_s$", 1e-7, 3)]
 
 runs = unique([r for r in load_runs(PATTERN)
         if r["config"]["data"].get("n") == N
@@ -35,7 +35,7 @@ runs = unique([r for r in load_runs(PATTERN)
 curves = defaultdict(list)  # (config, metric) -> list of per-step lists
 for r in runs:
     key = regularizers(r["config"])
-    for o in load_eval(r)["rollout"][GRAPHS]:
+    for o in (o for g in GRAPHS for o in load_eval(r)["rollout"][g]):
         for metric, *_ in PANELS:
             curves[key, metric].append(o["per_step"][metric])
 
