@@ -28,7 +28,7 @@ MARGIN = 0.01
 FAMILIES = ("er", "ws")
 NAMES = {"R1": r"$\cR_1$", "R2": r"$\cR_2$", "P": r"$\mathcal{P}$"}
 INDEX = {"R1": 0, "R2": 1, "P": 2}  # position in regularizers(config)
-TITLES = {"steps": "Correct steps (\\%)", "prefix": "Prefix (\\%)",
+TITLES = {"steps": "Step accuracy (\\%)", "prefix": "Prefix (\\%)",
           "full": "Fully correct (\\%)", "flags": "Exact flags (\\%)"}
 
 p = argparse.ArgumentParser()
@@ -90,11 +90,10 @@ def cell(key, m, n):
         return "--"
     mean, sd = statistics.mean(v), statistics.pstdev(v)
     # one decimal, but never round up to 100 or down to 0
-    shown = ("100" if mean == 100 else ">99.9" if mean > 99.9
-             else "0" if mean == 0 else "<0.1" if mean < 0.1 else f"{mean:.1f}")
-    text = f"{shown} \\pm {sd:.1f}"
-    is_best = abs(mean - best[m, n]) < 0.05
-    return f"$\\bm{{{text}}}$" if is_best else f"${text}$"
+    shown = ("100" if mean == 100 else "{>}99.9" if mean > 99.9
+             else "0" if mean == 0 else "{<}0.1" if mean < 0.1 else f"{mean:.1f}")
+    value = f"\\bm{{{shown}}}" if abs(mean - best[m, n]) < 0.05 else shown
+    return f"${value}$\\,{{\\scriptsize$\\pm {sd:.1f}$}}"  # small deviation
 
 
 mark = lambda on: r"\checkmark" if on else "--"

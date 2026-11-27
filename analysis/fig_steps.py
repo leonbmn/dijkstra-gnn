@@ -3,7 +3,8 @@
 Left: maximum distance error max_v |d_hat - d| / beta; right: maximum flag
 error max_v |s_hat - s|, both against the reference that follows the
 model's selection, over the steps t of free execution on the ER and WS graphs
-with 1024 vertices (up to the length of the shortest execution). Median (line) and 10-90 % quantiles (band) over seeds and graphs, for
+with 1024 vertices (up to the length of the shortest execution). Median (line)
+and range (band) over seeds and graphs, for
 the complete model on S_8 (margin 0.01, R_1 on, R_2 off) with and without P.
 
 Usage: python analysis/fig_steps.py [OUT.tex]
@@ -49,8 +50,7 @@ def stats(series):
     out = []
     for t in ts:
         v = [min(max(s[t], CLIP[0]), CLIP[1]) for s in series]  # log axis
-        q = statistics.quantiles(v, n=10, method="inclusive")
-        out.append((t + 1, statistics.median(v), q[0], q[-1]))
+        out.append((t + 1, statistics.median(v), min(v), max(v)))
     return out
 
 

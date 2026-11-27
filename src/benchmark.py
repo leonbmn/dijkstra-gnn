@@ -1,7 +1,7 @@
 from src.graphs import erdos_renyi, star, watts_strogatz
 
 SIZES = (16, 64, 256, 1024)
-SEEDS = {"val": range(100, 110), "test": range(0, 10)}
+SEEDS = {"val": range(100, 110), "test": range(0, 100)}  # test: 100 graphs per family and size (seeds 0-9 as before)
 
 
 def benchmark(beta, split="test", sizes=SIZES):

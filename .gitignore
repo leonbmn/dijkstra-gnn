@@ -7,3 +7,5 @@ outputs/
 multirun/
 *.pt
 logs/
+
+*.tgz

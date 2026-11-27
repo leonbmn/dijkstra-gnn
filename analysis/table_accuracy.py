@@ -12,16 +12,19 @@ import statistics
 import sys
 from collections import defaultdict
 
-from common import header, load_runs
+from common import header, load_eval, load_runs
 
 PATTERN = "*_e1*_selector_*"
 MARGIN = 0.01
 
-runs = [r for r in load_runs(PATTERN) if r["config"]["train"]["margin"] == MARGIN]
+SIZES = (4, 8, 16, 32, 64)  # star sizes shown (as in fig_ratio.py; not E1b/E1c)
+
+runs = [r for r in load_runs(PATTERN) if r["config"]["train"]["margin"] == MARGIN
+        and r["config"]["data"]["n"] in SIZES]
 unreg, reg = defaultdict(list), defaultdict(list)
 for r in runs:
     n = r["config"]["data"]["n"]
-    acc = list(r["evaluation"]["selection"].values())
+    acc = list(load_eval(r)["selection"].values())  # eval.json if present
     (reg if r["config"]["train"]["lam1"] > 0 else unreg)[n].append(acc)
 
 
