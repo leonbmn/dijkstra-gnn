@@ -2,15 +2,16 @@
 
 For every run directory of the given sweeps (optionally only those with a
 given margin), or for the run directories listed in --runs-file, loads config
-and model.pt and writes to eval.json next to result.json:
+and model.pt and writes to eval.json.gz (gzip-compressed JSON) next to
+result.json:
   selection  selection accuracy on the ground-truth states (models with selector)
   rollout    free execution (models that predict the next state)
   onestep    one-step evaluation (only with --onestep)
-on the full test benchmark. An existing eval.json is kept as eval_old.json.
-Training is not repeated. Each run is written atomically (via a temporary
-file), a failing run is reported and skipped, and --skip-done skips runs whose
-eval.json already covers the current benchmark, so an aborted job (e.g. disk
-quota) can simply be restarted.
+on the full test benchmark. An existing uncompressed eval.json is kept as
+eval_old.json. Training is not repeated. Each run is written atomically (via
+a temporary file), a failing run is reported and skipped, and --skip-done
+skips runs whose eval.json.gz already covers the current benchmark, so an
+aborted job (e.g. disk quota) can simply be restarted.
 
     python reevaluate.py multirun/<sweep> [multirun/<sweep> ...] --margin 0.01 --jobs 40
     python reevaluate.py --runs-file runs.txt --jobs 80
@@ -22,6 +23,7 @@ warnings.filterwarnings(
 )
 
 import argparse
+import gzip
 import json
 import os
 import traceback
@@ -57,18 +59,21 @@ def reevaluate(run, sha, with_onestep=False):
             result["onestep"] = {
                 k: [onestep(model, g, beta) for g in gs] for k, gs in bench.items()
             }
-    out, old, tmp = run / "eval.json", run / "eval_old.json", run / "eval.json.tmp"
-    tmp.write_text(json.dumps(result))  # complete before anything is replaced
-    if out.exists() and not old.exists():
-        out.rename(old)
+    out, tmp = run / "eval.json.gz", run / "eval.json.gz.tmp"
+    with gzip.open(tmp, "wt") as fh:  # complete before anything is replaced
+        json.dump(result, fh)
+    prev, old = run / "eval.json", run / "eval_old.json"
+    if prev.exists() and not old.exists():
+        prev.rename(old)  # keep the previous evaluation, but out of the way
     os.replace(tmp, out)
 
 
 def done(run):
-    """eval.json exists and was computed on the current test benchmark."""
+    """eval.json.gz exists and was computed on the current test benchmark."""
     try:
-        ev = json.loads((run / "eval.json").read_text())
-    except (OSError, ValueError):
+        with gzip.open(run / "eval.json.gz", "rt") as fh:
+            ev = json.load(fh)
+    except (OSError, ValueError, EOFError):
         return False
     return ev.get("num_test_graphs") == len(SEEDS["test"])
 

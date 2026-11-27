@@ -1,5 +1,6 @@
 """Shared helpers for the thesis analysis scripts (read result.json files)."""
 import glob
+import gzip
 import json
 import os
 
@@ -29,14 +30,18 @@ def header(script, pattern, runs):
 
 
 def load_eval(r):
-    """Step metrics of a run (free execution "rollout", one step "onestep").
+    """Evaluation of a run (selection, free execution "rollout", ...).
 
-    Uses eval.json written by reevaluate.py if present (older runs), and
-    otherwise the evaluation stored in result.json (newer runs).
+    Uses, in this order, eval.json.gz (reevaluate.py, 100 test graphs per
+    family and size), eval.json (earlier re-evaluations), and otherwise the
+    evaluation stored in result.json at the end of training.
     """
-    path = os.path.join(ROOT, os.path.dirname(r["_path"]), "eval.json")
-    if os.path.exists(path):
-        with open(path) as fh:
+    run = os.path.join(ROOT, os.path.dirname(r["_path"]))
+    if os.path.exists(os.path.join(run, "eval.json.gz")):
+        with gzip.open(os.path.join(run, "eval.json.gz"), "rt") as fh:
+            return json.load(fh)
+    if os.path.exists(os.path.join(run, "eval.json")):
+        with open(os.path.join(run, "eval.json")) as fh:
             return json.load(fh)
     return r["evaluation"]
 
