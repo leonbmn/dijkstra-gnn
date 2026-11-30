@@ -21,7 +21,7 @@ def add(runs, source):
 
 
 # table_accuracy.py: E1 selector, margin 0.01
-# (only the star sizes in the table, i.e. not the supplements E1b/E1c)
+# (only the star sizes in the table)
 add([r for r in load_runs("*_e1*_selector_*")
      if r["config"]["train"]["margin"] == 0.01
      and r["config"]["data"]["n"] in (4, 8, 16, 32, 64)], "accuracy")

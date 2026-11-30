@@ -52,15 +52,6 @@ def regularizers(c):
     return (t["lam1"] > 0, t["lam2"] > 0, t["eta"] > 0)
 
 
-def load_diag(r):
-    """Free execution with exact flags/distances (diag.json), or None."""
-    path = os.path.join(ROOT, os.path.dirname(r["_path"]), "diag.json")
-    if not os.path.exists(path):
-        return None
-    with open(path) as fh:
-        return json.load(fh)
-
-
 def unique(runs):
     """Drop repeated runs (same config incl. seed), keeping the first."""
     seen, out = set(), []

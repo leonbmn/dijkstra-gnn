@@ -9,7 +9,6 @@ deviation over seeds of the per-seed mean over the ER and WS graphs:
   steps   correct steps in free execution (%)
   prefix  steps before the first error, relative to n (%)
   full    fully correct executions (%)
-  flags   correct steps with exact flags as input (%; diag.json)
 
 The best mean per column is set in bold. Rows without runs show dashes.
 
@@ -21,7 +20,7 @@ import statistics
 from collections import defaultdict
 from itertools import product
 
-from common import header, load_diag, load_eval, load_runs, regularizers, unique
+from common import header, load_eval, load_runs, regularizers, unique
 
 PATTERN = "*_e[235]*"  # E2 (all on), E3 (no P), E5/E5b (no R_1)
 MARGIN = 0.01
@@ -29,7 +28,7 @@ FAMILIES = ("er", "ws")
 NAMES = {"R1": r"$\cR_1$", "R2": r"$\cR_2$", "P": r"$\mathcal{P}$"}
 INDEX = {"R1": 0, "R2": 1, "P": 2}  # position in regularizers(config)
 TITLES = {"steps": "Step accuracy (\\%)", "prefix": "Prefix (\\%)",
-          "full": "Fully correct (\\%)", "flags": "Exact flags (\\%)"}
+          "full": "Fully correct (\\%)"}
 
 p = argparse.ArgumentParser()
 p.add_argument("out", nargs="?")
@@ -56,18 +55,13 @@ runs = unique([
 
 def per_seed(r):
     """{(metric, size): value} for one run, averaged over the graphs."""
-    ev, diag = load_eval(r)["rollout"], None
-    if "flags" in metrics:
-        diag = load_diag(r)
+    ev = load_eval(r)["rollout"]
     out = {}
     for n in sizes:
         ex = [o for f in FAMILIES for o in ev[f"{f}_{n}"]]
         out["steps", n] = statistics.mean(o["correct_steps"] for o in ex)
         out["prefix", n] = statistics.mean(o["prefix"] for o in ex)
         out["full", n] = statistics.mean(o["full"] for o in ex)
-        if diag is not None:
-            fl = [o for f in FAMILIES for o in diag["flags"][f"{f}_{n}"]]
-            out["flags", n] = statistics.mean(o["correct_steps"] for o in fl)
     return out
 
 

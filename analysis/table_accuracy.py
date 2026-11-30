@@ -3,7 +3,8 @@
 For each size n of the training star (margin 0.01, lambda_1 = 0): number of
 runs whose selector is correct in every state of every evaluation graph, mean
 accuracy (over runs and evaluation sets, i.e. graph family x size), and worst
-accuracy (minimum over runs and evaluation sets). The regularized runs
+accuracy (minimum over runs and evaluation sets). Evaluation sets are the ER and
+WS graphs with 64, 256, and 1024 vertices, as in the other tables. The regularized runs
 (lambda_1 > 0) are summarized in a comment for the caption.
 
 Usage: python analysis/table_accuracy.py [OUT.tex]
@@ -17,14 +18,17 @@ from common import header, load_eval, load_runs
 PATTERN = "*_e1*_selector_*"
 MARGIN = 0.01
 
-SIZES = (4, 8, 16, 32, 64)  # star sizes shown (as in fig_ratio.py; not E1b/E1c)
+SIZES = (4, 8, 16, 32, 64)  # star sizes shown (as in fig_ratio.py)
+FAMILIES = ("er", "ws")  # evaluation graphs (as in table_complete.py)
+EVAL_SIZES = (64, 256, 1024)
 
 runs = [r for r in load_runs(PATTERN) if r["config"]["train"]["margin"] == MARGIN
         and r["config"]["data"]["n"] in SIZES]
 unreg, reg = defaultdict(list), defaultdict(list)
 for r in runs:
     n = r["config"]["data"]["n"]
-    acc = list(load_eval(r)["selection"].values())  # eval.json if present
+    sel = load_eval(r)["selection"]
+    acc = [sel[f"{f}_{m}"] for f in FAMILIES for m in EVAL_SIZES]
     (reg if r["config"]["train"]["lam1"] > 0 else unreg)[n].append(acc)
 
 
